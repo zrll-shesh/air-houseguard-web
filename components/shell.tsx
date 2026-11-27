@@ -66,7 +66,7 @@ function Isi({ children }: { children: ReactNode }) {
         <div className="mx-auto w-full max-w-[520px] px-3.5 pb-28 pt-4 lg:max-w-[1040px] lg:px-8 lg:pb-12 lg:pt-8">{ready ? children : <Skeleton />}</div>
       </div>
 
-      <Link href="/tanya" aria-label="Tanya Udara" className="fixed bottom-[84px] right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-lg hover:bg-brand-dark lg:hidden"><Icon n="chat" s={22} /></Link>
+      {!p.startsWith("/tanya") && <Link href="/tanya" aria-label="Tanya Udara" className="fixed bottom-[84px] right-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-white shadow-lg hover:bg-brand-dark lg:bottom-8 lg:right-8 lg:h-14 lg:w-14"><Icon n="chat" s={24} /></Link>}
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur lg:hidden" aria-label="Menu utama">
         <div className="mx-auto flex max-w-[520px] justify-around px-2 pb-[max(env(safe-area-inset-bottom),6px)] pt-1.5">
           {NAV.map((n) => (

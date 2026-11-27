@@ -1,9 +1,10 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRumah } from "@/lib/store";
-import { GarisGrafik, Legenda } from "@/components/charts";
+import { StackedBars } from "@/components/charts";
 import { Icon, Judul, PageHeader, Tag } from "@/components/ui";
 import { deteksi, muatModel, type Kotak } from "@/lib/detect";
+import { komposisi } from "@/lib/data";
 import { HARI_MS, JAM, awalHari } from "@/lib/waktu";
 
 type Sumber = "demo" | "berkas" | "kamera" | "foto1" | "foto2";
@@ -16,6 +17,7 @@ export default function Kamera() {
   const [sumber, setSumber] = useState<Sumber>("demo"); const [aktif, setAktif] = useState(false); const [status, setStatus] = useState("Model belum dimuat."); const [galat, setGalat] = useState("");
   const [hit, setHit] = useState<Record<string, number>>({}); const [ms, setMs] = useState<number | null>(null); const [asap, setAsap] = useState<Kotak[]>([]); const [alarm, setAlarm] = useState(false);
   const [mode, setMode] = useState<"keduanya" | "kendaraan" | "asap">("keduanya");
+  const [hari, setHari] = useState<"ini" | "kemarin">("ini");
   const modeRef = useRef(mode); modeRef.current = mode;
 
   const gambar = useCallback((k: Kotak[], w: number, h: number) => {
@@ -55,8 +57,14 @@ export default function Kamera() {
     } catch (e) { setGalat(e instanceof Error ? e.message : "Gagal memulai"); setStatus("Gagal."); }
   }
 
-  const hr = (hari0: number) => Array.from({ length: 24 }, (_, j) => { const a = seri.filter((p) => p.t >= hari0 + j * JAM && p.t < hari0 + (j + 1) * JAM && p.t <= now); return a.length ? a.reduce((s, p) => s + p.lalin, 0) / 60 : null; });
-  const hariIni = awalHari(now); const total = Object.values(hit).reduce((a, b) => a + b, 0);
+  const hariIni = awalHari(now); const mulaiHari = hari === "ini" ? hariIni : hariIni - HARI_MS;
+  const batang = Array.from({ length: 24 }, (_, j) => {
+    const a = seri.filter((p) => p.t >= mulaiHari + j * JAM && p.t < mulaiHari + (j + 1) * JAM && p.t <= now); if (!a.length) return null;
+    const s4 = [0, 0, 0, 0]; for (const p of a) { const k = komposisi(p.t, p.lalin, p.berat); s4[0] += k.motor; s4[1] += k.mobil; s4[2] += k.bus; s4[3] += k.truk; }
+    return s4.map((v) => v / 60);
+  });
+  const totalJam = batang.map((b) => (b ? b.reduce((x, y) => x + y, 0) : 0)); const puncakJam = totalJam.indexOf(Math.max(...totalJam));
+  const total = Object.values(hit).reduce((a, b) => a + b, 0);
 
   return (
     <div>
@@ -99,10 +107,10 @@ export default function Kamera() {
         </section>
 
         <section className="card lg:col-span-5">
-          <Judul>Kendaraan per menit, hari ini vs kemarin (estimasi)</Judul>
-          <Legenda item={[{ nama: "Hari ini", warna: "#006b54" }, { nama: "Kemarin", warna: "#a9bdb4", putus: true }]} />
-          <GarisGrafik ariaLabel="Rata-rata kendaraan per menit tiap jam, hari ini dibanding kemarin" tinggi={170} label={Array.from({ length: 24 }, (_, i) => (i % 4 === 0 ? String(i).padStart(2, "0") : ""))}
-            seri={[{ nama: "Hari ini", warna: "#006b54", nilai: hr(hariIni) }, { nama: "Kemarin", warna: "#a9bdb4", nilai: hr(hariIni - HARI_MS), putus: true }]} />
+          <Judul aksi={<div className="grid grid-cols-2 gap-1 rounded-lg bg-canvas p-1" role="tablist" aria-label="Pilih hari">{(["ini", "kemarin"] as const).map((h) => <button key={h} type="button" role="tab" aria-selected={hari === h} onClick={() => setHari(h)} className={`min-h-[32px] rounded-md px-3 text-[12.5px] font-bold ${hari === h ? "bg-white text-ink shadow-card" : "text-ink-mute"}`}>{h === "ini" ? "Hari ini" : "Kemarin"}</button>)}</div>}>Kendaraan per menit (estimasi)</Judul>
+          <StackedBars ariaLabel={`Rata-rata kendaraan per menit tiap jam, ${hari === "ini" ? "hari ini" : "kemarin"}, ditumpuk per jenis`} tinggi={190} satuan="kendaraan/menit"
+            nama={["Motor", "Mobil", "Bus", "Truk"]} warna={["#2b6cb0", "#17956f", "#e0861f", "#8a4f0a"]} data={batang} label={Array.from({ length: 24 }, (_, i) => (i % 4 === 0 ? String(i).padStart(2, "0") : ""))} />
+          <p className="mt-1 text-[12.5px] font-semibold text-ink-soft">{totalJam[puncakJam] > 0 ? `Jam tersibuk ${String(puncakJam).padStart(2, "0")}.00 dengan sekitar ${Math.round(totalJam[puncakJam])} kendaraan per menit.` : "Belum ada data."}</p>
           <p className="mt-1 text-[11.5px] text-ink-mute">Angka ini estimasi dari pola jam sibuk karena kamera belum berjalan kontinu. Deteksi pada kotak di atas adalah hasil model asli (YOLO11 untuk kendaraan, model HouseGuard untuk asap dan api).</p>
         </section>
       </div>

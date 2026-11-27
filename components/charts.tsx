@@ -1,5 +1,5 @@
 "use client";
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 interface Seri { nama: string; warna: string; nilai: (number | null)[]; putus?: boolean }
 
@@ -75,6 +75,40 @@ export function PorsiBar({ a, b, la, lb }: { a: number; b: number; la: string; l
         <div style={{ width: `${(a / tot) * 100}%`, background: "#e0861f" }} /><div style={{ width: `${(b / tot) * 100}%`, background: "#006b54" }} />
       </div>
       <div className="mt-1.5 flex justify-between text-[12px] font-bold"><span className="text-warn-ink">{la} {Math.round((a / tot) * 100)}%</span><span className="text-brand">{lb} {Math.round((b / tot) * 100)}%</span></div>
+    </div>
+  );
+}
+
+/** Bar bertumpuk per kategori. data[i] = nilai tiap kategori pada kolom i, atau null bila belum ada data. */
+export function StackedBars({ data, nama, warna, label, ariaLabel, tinggi = 180, satuan = "" }: {
+  data: (number[] | null)[]; nama: string[]; warna: string[]; label: string[]; ariaLabel: string; tinggi?: number; satuan?: string;
+}) {
+  const box = useRef<HTMLDivElement>(null); const [W, setW] = useState(320);
+  useEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(([e]) => setW(Math.max(260, Math.round(e.contentRect.width)))); ro.observe(el); return () => ro.disconnect(); }, []);
+  const H = tinggi, L = 28, R = 4, T = 8, B = 22; const n = data.length;
+  const tot = data.map((d) => (d ? d.reduce((a, b) => a + b, 0) : 0));
+  const maks = Math.max(5, Math.ceil(Math.max(...tot) / 5) * 5);
+  const bw = (W - L - R) / n; const y = (v: number) => T + (1 - v / maks) * (H - T - B);
+  return (
+    <div>
+      <div className="mb-1 flex flex-wrap gap-x-4 gap-y-1">
+        {nama.map((k, i) => (<span key={k} className="flex items-center gap-1.5 text-[11.5px] font-semibold text-ink-soft"><span className="inline-block h-2.5 w-2.5 rounded-[3px]" style={{ background: warna[i] }} />{k}</span>))}
+      </div>
+      <div ref={box} className="w-full">
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={ariaLabel} className="block">
+        {[0, maks / 2, maks].map((t) => (<g key={t}><line x1={L} x2={W - R} y1={y(t)} y2={y(t)} stroke="#e6ede9" /><text x={L - 4} y={y(t) + 3.5} textAnchor="end" fontSize="10" fill="#7a8c84">{Math.round(t)}</text></g>))}
+        {data.map((d, i) => {
+          if (!d) return null; let acc = 0;
+          return (
+            <g key={i}>
+              <title>{`${label[i] || ""} ${tot[i].toFixed(1)} ${satuan}`}</title>
+              {d.map((v, k) => { const y1 = y(acc + v), y0 = y(acc); acc += v; return v > 0 ? <rect key={k} x={L + i * bw + 1} width={Math.max(1, bw - 2)} y={y1} height={Math.max(0, y0 - y1)} fill={warna[k]} /> : null; })}
+            </g>
+          );
+        })}
+        {label.map((l, i) => (l ? <text key={i} x={L + i * bw + bw / 2} y={H - 6} textAnchor="middle" fontSize="10" fill="#7a8c84">{l}</text> : null))}
+      </svg>
+      </div>
     </div>
   );
 }

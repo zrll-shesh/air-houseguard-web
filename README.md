@@ -16,10 +16,10 @@ UI mengikuti desain Figma AIR HouseGuard. Mobile memakai bottom nav, desktop mem
 | `/mulai` | Onboarding 4 langkah: sambutan, kalibrasi alat, inventaris peralatan, penghuni dan kebiasaan |
 | `/` Beranda | Status jendela (buka/tunda/tutup) depan dan belakang, tabel halaman vs dalam rumah, jam lembap hari ini, perkiraan 1 jam, saran berikutnya |
 | `/udara` | Grafik 24 jam (PM2.5, kelembapan, uap air) beserta padat kendaraan, kejadian, pembanding wilayah |
-| `/asal` | Porsi lonjakan dari luar vs dalam, daftar kejadian, tombol "Mengapa kami menduga ini?", umpan balik Benar/Bukan itu, deteksi lembap tetap |
+| `/asal` | Porsi lonjakan dari luar vs dalam dan deteksi lembap tetap (daftar kejadian spekulatif sengaja dihapus) |
 | `/saran` | Saran sesuai peralatan, tangga 4 tingkat (alat ada, tanpa biaya, biaya rendah, investasi), catat sudah/belum dijalankan |
 | `/notifikasi` | Peringatan bahaya asap dengan foto kamera, tombol Sudah ditutup dan Laporkan ke RT, daftar per hari |
-| `/kamera` | Deteksi kendaraan dan asap/api langsung di browser (video contoh, unggah video, kamera perangkat, foto uji) |
+| `/kamera` | Deteksi kendaraan dan asap/api langsung di browser (video contoh, unggah video, kamera perangkat, foto uji) dan grafik stacked bar kendaraan per jam (tab Hari ini / Kemarin) |
 | `/evaluasi` | Evaluasi 7 hari: jam lembap per hari, PM rata-rata, hari aman, jam pekat, tren, prioritas minggu ini |
 | `/riwayat` | Catatan gejala dan riwayat saran |
 | `/rumah` | Profil rumah, sumber data, batas aman, pengaturan, hapus data lokal |

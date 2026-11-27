@@ -68,3 +68,12 @@ export function buatSeri(rows: CuacaRow[], inv: Inventaris, now: number, asap: A
 }
 
 export const ahDariTitik = (p: Titik) => ({ luar: kelembapanAbsolut(p.suhuLuar, p.rhLuar), dalam: kelembapanAbsolut(p.suhuDalam, p.rhDalam) });
+
+/** Pecah total kendaraan per 15 menit menjadi jenis (estimasi, mengikuti pola jam). */
+export function komposisi(t: number, lalin: number, berat: number) {
+  const h = jamDesimal(t);
+  const share = 0.6 + 0.1 * gauss(h, 7.4, 1.5) + 0.08 * gauss(h, 17.4, 1.6);
+  const ringan = Math.max(lalin - berat, 0); const motor = Math.round(ringan * share);
+  const bus = Math.round(berat * 0.35);
+  return { motor, mobil: ringan - motor, bus, truk: berat - bus };
+}
